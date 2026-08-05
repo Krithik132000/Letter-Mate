@@ -1,0 +1,248 @@
+# Student Letter Generator
+
+Student Letter Generator is a responsive React application for creating formal Indian college letters from reusable, administrator-managed templates. Students choose a letter type, complete a dynamically generated form, edit the result, and print or download an A4 PDF. Administrators manage every format without changing source code.
+
+## Features
+
+### Student experience
+
+- Browse only active letter formats, ordered by the administrator
+- Generate every form from its format configuration—there are no hard-coded letter-specific React forms
+- Reusable validation for required fields, length, range, email, phone, pattern, selection, and related date ranges
+- Automatic inclusive leave-day calculation
+- A4 formal-letter preview with editable subject, salutation, body, and closing
+- Regenerate without changing the administrator’s template
+- Multi-page PDF export using jsPDF and html2canvas
+- Print-only A4 layout that hides navigation, forms, and controls
+- Optional device-local storage for common student profile fields
+- One-click removal of saved profile details
+
+### Administrator experience
+
+- Demo login, protected routes, logout, session storage, and a 30-minute session expiration
+- Dashboard totals for active, inactive, built-in, and custom formats
+- Add, edit, live-preview, duplicate, reorder, enable, disable, export, and import formats
+- Delete custom formats with confirmation; built-in formats cannot be deleted
+- Restore any modified built-in format to its original configuration
+- Dynamic field builder with keyboard-accessible move buttons
+- Text, textarea, number, email, phone, date, time, select, radio, and checkbox inputs
+- Validation rules, select/radio options, defaults, help text, and custom patterns
+- Separate From, To, Date, Subject, Salutation, Body, Closing, and Signature templates
+- Click-to-insert placeholder list that follows the field builder
+- Editable sample data with desktop and mobile live-preview modes
+- JSON export for one or all formats and validated single/multiple import
+- Duplicate-ID handling: replace, create a new ID, or cancel
+
+## Built-in letter formats
+
+1. Leave Letter
+2. Bonafide Certificate Request
+3. On-Duty Letter
+4. Permission Letter
+5. Internship Request Letter
+6. Fee-Related Request Letter
+7. Custom Letter
+
+Built-in definitions live in `src/config/defaultLetterFormats.js`. Common reusable student fields live in `src/config/commonFields.js`. Saved changes never modify those source defaults, which makes **Restore Default** possible.
+
+## Technology
+
+- React with Vite and JavaScript
+- Bootstrap 5 plus application-specific responsive CSS
+- React Router
+- React Context API
+- jsPDF and html2canvas
+- Lucide React icons
+- Local storage and session storage
+
+## Install and run
+
+Requirements: Node.js 18 or newer and npm.
+
+```bash
+npm install
+npm run dev
+```
+
+Open the local address printed by Vite. To create an optimized build:
+
+```bash
+npm run build
+npm run preview
+```
+
+## Demo administrator credentials
+
+```text
+Username: admin
+Password: admin123
+```
+
+The demo values are isolated in `src/config/adminConfig.js` so that authentication can be replaced later. The password is **not** written to local storage. Login state and expiry are stored in session storage.
+
+> Local authentication is only a demonstration. It does not provide real security because client code can be inspected. Production deployments must use secure server-side authentication, hashed passwords, protected APIs, server-managed sessions, authorization, rate limiting, and audit logs.
+
+## Creating a letter format
+
+1. Open **Admin panel** and sign in.
+2. Choose **Add new format**.
+3. Enter a name, unique ID, description, category, icon, display order, and status.
+4. Add fields. Configure a label, unique key, input type, defaults, requirements, validation, and options where relevant.
+5. Write the template sections. Click any available placeholder to insert it into the currently focused section.
+6. Edit the generated sample values and verify the live A4 preview. Switch between desktop and mobile modes if needed.
+7. Save. Invalid IDs, duplicate keys, missing messages/options, bad conditionals, unknown placeholders, or empty subject/body templates are rejected.
+8. If the format is active, it appears automatically on the student home page. If it is inactive, it stays visible only to administrators.
+
+Format IDs must be unique and match this pattern:
+
+```text
+lowercase letters, numbers, hyphens, and underscores only
+medical-leave-request
+```
+
+## Placeholders and conditional sections
+
+Placeholders use double curly braces and refer to field keys:
+
+```text
+Request for leave from {{startDate}} to {{endDate}}
+```
+
+Optional sections use one safe `if` condition based on whether a field has a value:
+
+```text
+{{#if organizationName}}
+The certificate is required by {{organizationName}}.
+{{/if}}
+```
+
+The renderer replaces configured placeholders, formats ISO date values for Indian letter display, removes missing values cleanly, and includes conditional blocks only when their field has a value. It never evaluates JavaScript or code from a template or imported JSON file.
+
+## Importing and exporting templates
+
+- **Export all** downloads the whole format library as JSON.
+- The JSON icon on a format row exports one format.
+- **Import** accepts one format object or an array of formats.
+- Imported items pass the same structural, placeholder, field, conditional, and option validation as editor-created formats.
+- If an ID already exists, the app asks whether to replace it, import with a newly generated unique ID, or cancel.
+
+Treat exported JSON as configuration, not executable code. The importer parses data only and does not evaluate scripts.
+
+## Modifying and restoring defaults
+
+All built-in formats appear in **Letter formats**. They can be edited, reordered, duplicated, enabled, or disabled. They cannot be permanently deleted. **Restore default** replaces the edited built-in format with its original value from `src/config/defaultLetterFormats.js` while preserving the format ID.
+
+## PDF download and printing
+
+On the preview page, student edits are kept separately from the administrator template and are rendered into the final output. **Download PDF** captures the clean A4 letter at high resolution, creates portrait A4 pages, and names the file from the format and student name, for example `Leave_Letter_Krithik.pdf`. Long captures are continued onto additional pages.
+
+**Print** opens the browser print dialog. Print CSS hides all application controls and prints only the letter with A4 dimensions and margins. For the closest result, choose A4 paper, portrait orientation, 100% scale, and disable browser headers and footers.
+
+## Local data model and privacy
+
+The first version uses:
+
+```text
+studentLetterGenerator.formats
+studentLetterGenerator.studentProfile
+studentLetterGenerator.settings
+```
+
+Format changes and custom formats share the formats key. Common profile storage is opt-in and includes only name, register number, department, degree, year, section, college, email, and phone. Reasons, medical details, event/fee purposes, generated body text, and other letter-specific private data are not permanently stored. Corrupted local data falls back safely to built-in defaults.
+
+Local storage belongs to one browser on one device. Export JSON regularly if the configured format library matters.
+
+## Routes
+
+```text
+/                         Student home
+/letter/:formatId         Dynamic form
+/preview                  Generated letter preview
+/admin/login              Admin login
+/admin                    Dashboard (protected)
+/admin/formats            Manage formats (protected)
+/admin/formats/new        Add format (protected)
+/admin/formats/:id/edit   Edit and preview format (protected)
+/admin/settings           Settings (protected)
+```
+
+## Project structure
+
+```text
+student-letter-generator/
+├── public/
+│   └── og.png
+├── src/
+│   ├── admin/
+│   │   ├── components/
+│   │   │   ├── AdminLayout.jsx
+│   │   │   ├── FieldBuilder.jsx
+│   │   │   └── TemplateEditor.jsx
+│   │   └── pages/
+│   │       ├── AdminDashboardPage.jsx
+│   │       ├── AdminLoginPage.jsx
+│   │       ├── AdminSettingsPage.jsx
+│   │       ├── FormatEditorPage.jsx
+│   │       └── ManageFormatsPage.jsx
+│   ├── components/
+│   │   ├── DynamicForm.jsx
+│   │   ├── FormField.jsx
+│   │   ├── Header.jsx
+│   │   ├── LetterPreview.jsx
+│   │   ├── LetterTypeCard.jsx
+│   │   └── ProtectedRoute.jsx
+│   ├── config/
+│   │   ├── adminConfig.js
+│   │   ├── commonFields.js
+│   │   └── defaultLetterFormats.js
+│   ├── context/
+│   │   ├── AuthContext.jsx
+│   │   ├── LetterContext.jsx
+│   │   └── LetterFormatContext.jsx
+│   ├── pages/
+│   │   ├── HomePage.jsx
+│   │   ├── LetterFormPage.jsx
+│   │   ├── NotFoundPage.jsx
+│   │   └── PreviewPage.jsx
+│   ├── styles/
+│   │   ├── admin.css
+│   │   ├── global.css
+│   │   ├── letter.css
+│   │   └── print.css
+│   ├── utils/
+│   │   ├── dateFormatter.js
+│   │   ├── formatStorage.js
+│   │   ├── importExport.js
+│   │   ├── pdfGenerator.js
+│   │   ├── profileStorage.js
+│   │   ├── templateRenderer.js
+│   │   └── validation.js
+│   ├── App.jsx
+│   └── main.jsx
+├── index.html
+├── package.json
+├── package-lock.json
+└── vite.config.js
+```
+
+## How the dynamic architecture works
+
+`LetterFormatContext` is the single source of truth for both student cards and administrator management. The home page filters that same configuration to active formats and sorts by `displayOrder`. `DynamicForm` maps the selected format’s `fields` array through reusable `FormField` controls. Therefore an active administrator-created format automatically becomes a fully working student flow without a new React component.
+
+The student letter context holds the selected format, submitted data, rendered letter, and independent student-edited copy. Authentication, formats, and the current letter are separated into focused contexts.
+
+## Future backend improvements
+
+- Replace demo credentials with institutional identity or secure email/password authentication
+- Store users, roles, formats, version history, and audit records in a database
+- Add authenticated APIs with server-side schema validation and permission checks
+- Encrypt sensitive data in transit and at rest
+- Add account-based profile synchronization and explicit retention controls
+- Add template approval workflows and multi-administrator roles
+- Move PDF generation to a server service when exact cross-browser pagination is required
+- Add automated unit, accessibility, integration, and end-to-end test suites in CI
+- Add cloud backup, version rollback, and institution-specific branding
+
+## Production checklist
+
+Before production, replace demo authentication, add server-side authorization and validation, publish a privacy policy, review templates with the institution, run accessibility and browser compatibility audits, and define data retention and backup procedures.
