@@ -75,7 +75,7 @@ npm run preview
 
 ```text
 Username: admin
-Password: admin123
+Password: hisollava
 ```
 
 The demo values are isolated in `src/config/adminConfig.js` so that authentication can be replaced later. The password is **not** written to local storage. Login state and expiry are stored in session storage.
