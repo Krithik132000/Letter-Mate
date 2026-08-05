@@ -5,13 +5,13 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), { status
 const publicError = (error) => {
   const message = String(error?.message || error || '').toLowerCase();
   if (message.includes('api key') || message.includes('unauthenticated') || message.includes('permission')) return 'Letter generation is not configured correctly. Please contact the administrator.';
-  if (message.includes('429') || message.includes('rate')) return 'The writing service is busy. Please try again in a moment.';
+  if (message.includes('429') || message.includes('rate limit') || message.includes('quota')) return 'The writing service is busy. Please try again in a moment.';
   if (message.includes('timeout') || message.includes('abort')) return 'The writing service took too long to respond. Please try again.';
   return 'We could not generate the letter body right now. Please try again.';
 };
 async function generateText(model, prompt) {
   const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 25000);
-  try { const result = await model.generateContent({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.65, maxOutputTokens: 320 }, requestOptions: { signal: controller.signal } }); const text = result.response.text()?.trim(); if (!text) throw new Error('Empty Gemini response'); return text; } finally { clearTimeout(timer); }
+  try { const result = await model.generateContent({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.65, maxOutputTokens: 320 } }, { signal: controller.signal }); const text = result.response.text()?.trim(); if (!text) throw new Error('Empty Gemini response'); return text; } finally { clearTimeout(timer); }
 }
 async function handleGenerate(request, env) {
   if (!env.GEMINI_API_KEY) return json({ error: 'Letter generation is not configured correctly. Please contact the administrator.' }, 503);
