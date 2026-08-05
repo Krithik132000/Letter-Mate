@@ -72,10 +72,6 @@ export default function AdminLoginPage() {
           </label>
           <button className="btn btn-primary btn-lg w-100">Sign in</button>
         </form>
-        <div className="demo-note">
-          <b>Demo access</b>
-          <span>admin / hisollava</span>
-        </div>
       </div>
     </main>
   );
