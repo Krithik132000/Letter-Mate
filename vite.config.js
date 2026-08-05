@@ -1,13 +1,18 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { mkdirSync, writeFileSync } from 'node:fs';
 
-const sitesWorker = () => ({
-  name: 'sites-worker',
-  closeBundle() {
-    mkdirSync('dist/server', { recursive: true });
-    writeFileSync('dist/server/index.js', `export default {\n  async fetch(request, env) {\n    const response = await env.ASSETS.fetch(request);\n    if (response.status !== 404) return response;\n    const url = new URL(request.url);\n    return env.ASSETS.fetch(new Request(url.origin + '/index.html', request));\n  }\n};\n`);
-  },
+export default defineConfig(async () => {
+  const { cloudflare } = await import('@cloudflare/vite-plugin');
+  return {
+    plugins: [
+      react(),
+      cloudflare({
+        viteEnvironment: { name: 'server' },
+        config: {
+          main: './worker/index.js',
+          compatibility_flags: ['nodejs_compat'],
+        },
+      }),
+    ],
+  };
 });
-
-export default defineConfig({ plugins: [react(), sitesWorker()] });
