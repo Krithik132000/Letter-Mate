@@ -6,13 +6,14 @@ const publicError = (error) => {
   const message = String(error?.message || error || '').toLowerCase();
   if (message.includes('api key') || message.includes('unauthenticated') || message.includes('permission')) return 'Letter generation is not configured correctly. Please contact the administrator.';
   if (message.includes('limit: 0') || message.includes('current quota')) return 'This Gemini key has no free-tier quota available. Enable Gemini API access for the key or provide another free-tier key.';
+  if (message.includes('no longer available') || message.includes('not found')) return 'The configured Gemini model is unavailable for this key. Please contact the administrator.';
   if (message.includes('429') || message.includes('rate limit') || message.includes('quota')) return 'The writing service is busy. Please try again in a moment.';
   if (message.includes('timeout') || message.includes('abort')) return 'The writing service took too long to respond. Please try again.';
   return 'We could not generate the letter body right now. Please try again.';
 };
 async function generateText(model, prompt) {
   const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 25000);
-  try { const result = await model.generateContent({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.65, maxOutputTokens: 220 } }, { signal: controller.signal }); const text = result.response.text()?.trim(); if (!text) throw new Error('Empty Gemini response'); return text; } finally { clearTimeout(timer); }
+  try { const result = await model.generateContent({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 220 } }, { signal: controller.signal }); const text = result.response.text()?.trim(); if (!text) throw new Error('Empty Gemini response'); return text; } finally { clearTimeout(timer); }
 }
 async function handleGenerate(request, env) {
   if (!env.GEMINI_API_KEY) return json({ error: 'Letter generation is not configured correctly. Please contact the administrator.' }, 503);
@@ -20,7 +21,7 @@ async function handleGenerate(request, env) {
   const { letterType, formData } = payload || {};
   if (!letterType || !formData || typeof formData !== 'object' || Array.isArray(formData)) return json({ error: 'Letter type and form details are required.' }, 400);
   try {
-    const model = new GoogleGenerativeAI(env.GEMINI_API_KEY).getGenerativeModel({ model: env.GEMINI_MODEL || 'gemini-2.5-flash-lite' });
+    const model = new GoogleGenerativeAI(env.GEMINI_API_KEY).getGenerativeModel({ model: env.GEMINI_MODEL || 'gemini-3.1-flash-lite' });
     let body = await generateText(model, buildLetterPrompt(letterType, formData));
     for (let attempt = 0; wordCount(body) < 50 && attempt < 1; attempt += 1) body = await generateText(model, buildLetterPrompt(letterType, formData, body));
     if (wordCount(body) < 50) { console.error('Gemini response was shorter than 50 words after retries.', { letterType, words: wordCount(body) }); return json({ error: 'The writing service returned an incomplete letter. Please try again.' }, 502); }
