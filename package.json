@@ -12,12 +12,12 @@
     "@vitejs/plugin-react": "latest",
     "bootstrap": "^5.3.3",
     "html2canvas": "^1.4.1",
-    "jspdf": "^2.5.2",
+    "jspdf": "^4.2.1",
     "lucide-react": "^0.468.0",
     "vite": "latest",
     "react": "latest",
     "react-dom": "latest",
-    "react-router-dom": "^7.1.1"
+    "react-router-dom": "7.18.2"
   },
   "devDependencies": {}
 }
