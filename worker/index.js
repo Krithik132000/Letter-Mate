@@ -5,6 +5,7 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), { status
 const publicError = (error) => {
   const message = String(error?.message || error || '').toLowerCase();
   if (message.includes('api key') || message.includes('unauthenticated') || message.includes('permission')) return 'Letter generation is not configured correctly. Please contact the administrator.';
+  if (message.includes('limit: 0') || message.includes('current quota')) return 'This Gemini key has no free-tier quota available. Enable Gemini API access for the key or provide another free-tier key.';
   if (message.includes('429') || message.includes('rate limit') || message.includes('quota')) return 'The writing service is busy. Please try again in a moment.';
   if (message.includes('timeout') || message.includes('abort')) return 'The writing service took too long to respond. Please try again.';
   return 'We could not generate the letter body right now. Please try again.';
