@@ -16,6 +16,7 @@ Student Letter Generator is a responsive React application for creating formal I
 - Print-only A4 layout that hides navigation, forms, and controls
 - Optional device-local storage for common student profile fields
 - One-click removal of saved profile details
+- AI-assisted letter body generation with Gemini 2.0 Flash; generated text remains editable in the preview
 
 ### Administrator experience
 
@@ -54,6 +55,13 @@ Built-in definitions live in `src/config/defaultLetterFormats.js`. Common reusab
 - jsPDF and html2canvas
 - Lucide React icons
 - Local storage and session storage
+- Google Generative AI SDK, called only from the server-side Worker
+
+## Gemini letter generation
+
+The **Generate with AI** button validates the completed form and sends the selected format ID plus form details to `POST /api/generate-letter`. The Worker builds a letter-type-specific prompt, calls Gemini 2.0 Flash, and returns only a body of at least 50 words. Short responses are expanded up to two times before a clear error is returned. The browser never receives the Gemini API key.
+
+For local Worker development, set `GEMINI_API_KEY` in a `.dev.vars` file (which is ignored by Git). In hosted deployments, configure the same key as a protected runtime secret. Do not use a `VITE_`-prefixed variable for this key because Vite would expose it to the browser.
 
 ## Install and run
 
