@@ -11,7 +11,7 @@ const publicError = (error) => {
 };
 async function generateText(model, prompt) {
   const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 25000);
-  try { const result = await model.generateContent({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.65, maxOutputTokens: 320 } }, { signal: controller.signal }); const text = result.response.text()?.trim(); if (!text) throw new Error('Empty Gemini response'); return text; } finally { clearTimeout(timer); }
+  try { const result = await model.generateContent({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.65, maxOutputTokens: 220 } }, { signal: controller.signal }); const text = result.response.text()?.trim(); if (!text) throw new Error('Empty Gemini response'); return text; } finally { clearTimeout(timer); }
 }
 async function handleGenerate(request, env) {
   if (!env.GEMINI_API_KEY) return json({ error: 'Letter generation is not configured correctly. Please contact the administrator.' }, 503);
@@ -19,9 +19,9 @@ async function handleGenerate(request, env) {
   const { letterType, formData } = payload || {};
   if (!letterType || !formData || typeof formData !== 'object' || Array.isArray(formData)) return json({ error: 'Letter type and form details are required.' }, 400);
   try {
-    const model = new GoogleGenerativeAI(env.GEMINI_API_KEY).getGenerativeModel({ model: 'gemini-2.0-flash' });
+    const model = new GoogleGenerativeAI(env.GEMINI_API_KEY).getGenerativeModel({ model: env.GEMINI_MODEL || 'gemini-2.5-flash-lite' });
     let body = await generateText(model, buildLetterPrompt(letterType, formData));
-    for (let attempt = 0; wordCount(body) < 50 && attempt < 2; attempt += 1) body = await generateText(model, buildLetterPrompt(letterType, formData, body));
+    for (let attempt = 0; wordCount(body) < 50 && attempt < 1; attempt += 1) body = await generateText(model, buildLetterPrompt(letterType, formData, body));
     if (wordCount(body) < 50) { console.error('Gemini response was shorter than 50 words after retries.', { letterType, words: wordCount(body) }); return json({ error: 'The writing service returned an incomplete letter. Please try again.' }, 502); }
     return json({ body });
   } catch (error) { console.error('Gemini letter generation failed.', { letterType, message: error?.message }); return json({ error: publicError(error) }, 502); }
