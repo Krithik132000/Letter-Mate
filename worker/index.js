@@ -31,12 +31,13 @@ async function handleGenerate(request, env) {
 async function handleRewrite(request, env) {
   if (!env.GEMINI_API_KEY) return json({ error: 'AI rewriting is not configured.' }, 503);
   let payload; try { payload = await request.json(); } catch { return json({ error: 'Invalid request data.' }, 400); }
-  const { text, action, targetLanguage, letterType } = payload || {};
+  const { text, action, targetLanguage, instruction, letterType } = payload || {};
   if (!String(text || '').trim()) return json({ error: 'Text is required for rewriting.' }, 400);
   if (String(text).length > 10000) return json({ error: 'The text is too long to rewrite.' }, 400);
-  if (!['formal','shorten','grammar','translate'].includes(action)) return json({ error: 'Choose a supported rewrite action.' }, 400);
+  if (!['custom','formal','shorten','grammar','translate'].includes(action)) return json({ error: 'Choose a supported rewrite action.' }, 400);
+  if (instruction !== undefined && (typeof instruction !== 'string' || instruction.length > 2000)) return json({ error: 'The rewrite instruction is too long.' }, 400);
   if (action === 'translate' && !/^[\p{L} .-]{2,40}$/u.test(String(targetLanguage || ''))) return json({ error: 'Choose a valid target language.' }, 400);
-  try { return json({ text: await generateText(getModel(env), buildRewritePrompt({ text, action, targetLanguage, letterType }), 450) }); }
+  try { return json({ text: await generateText(getModel(env), buildRewritePrompt({ text, action, targetLanguage, instruction, letterType }), 450) }); }
   catch (error) { console.error('Gemini letter rewrite failed.', { action, letterType, message: error?.message }); return json({ error: publicError(error) }, 502); }
 }
 export default { async fetch(request, env) {

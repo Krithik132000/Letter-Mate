@@ -11,7 +11,6 @@ Student Letter Generator is a responsive React application for creating formal I
 - Reusable validation for required fields, length, range, email, phone, pattern, selection, and related date ranges
 - Automatic inclusive leave-day calculation
 - A4 formal-letter preview with editable subject, salutation, body, and closing
-- Regenerate without changing the administrator’s template
 - Multi-page PDF export using jsPDF and html2canvas
 - Print-only A4 layout that hides navigation, forms, and controls
 - Optional device-local storage for common student profile fields
@@ -59,7 +58,7 @@ Built-in definitions live in `src/config/defaultLetterFormats.js`. Common reusab
 
 ## Gemini letter generation
 
-The **Generate letter** button validates the completed form and sends the selected format ID plus form details to `POST /api/generate-letter`. The Worker builds a letter-type-specific prompt and returns only the body text. If the AI service is unavailable, the configured administrator template is used automatically, so letter creation is never blocked. The browser never receives the Gemini API key. The preview also calls `POST /api/rewrite-letter` for formalise, shorten, grammar, and translation actions.
+The **Generate letter** button validates the completed form and sends the selected format ID plus form details to `POST /api/generate-letter`. The Worker builds a letter-type-specific prompt and returns only the body text. If the AI service is unavailable, the configured administrator template is used automatically, so letter creation is never blocked. The browser never receives the Gemini API key. The preview also calls `POST /api/rewrite-letter` for formalise, shorten, grammar, translation, and custom add/remove-instruction actions.
 
 For local Worker development, set `GEMINI_API_KEY` in a `.dev.vars` file (which is ignored by Git). In hosted deployments, configure the same key as a protected runtime secret. Do not use a `VITE_`-prefixed variable for this key because Vite would expose it to the browser.
 
@@ -172,7 +171,7 @@ Local storage belongs to one browser on one device. Export JSON regularly if the
 - Format usage counts and last-used timestamps create a **Recently used** section above the complete active format library.
 - A PNG or JPG signature up to 1.5 MB can be saved, replaced, or removed. It appears only when present and is captured in both print and PDF output.
 - Letter history stores up to 100 generated letters with their form data and final edited content. Reopened letters remain editable and can be downloaded or printed again.
-- The preview provides one-step AI rewrite actions with a single undo: make formal, shorten, improve grammar, and translate. A failed backend request disables AI actions for that session without disabling manual editing.
+- The preview provides one-step AI rewrite actions with a single undo: make formal, shorten, improve grammar, translate, or describe details to add/remove in the instruction box. A failed backend request disables AI actions for that session without disabling manual editing, and a **Try again** action can re-enable them after a temporary outage.
 - Administrators configure the institution name, logo, primary colour, departments, degrees, and institution-specific enabled format set from **Settings**. This configuration is keyed by institution in local storage and applied to the site header and letterhead.
 
 ## Routes
