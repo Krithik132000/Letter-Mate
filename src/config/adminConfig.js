@@ -1,5 +1,8 @@
-export const ADMIN_CONFIG = {
-  username: 'admin',
-  password: 'hisollava',
-  sessionDurationMs: 30 * 60 * 1000,
-};
+// Demo-only credentials. Production must replace this with a secure backend
+// identity provider and never store passwords in browser storage.
+export const INSTITUTIONS = [
+  { institutionId: 'default', institutionName: 'Your College' },
+  { institutionId: 'greenfield', institutionName: 'Greenfield Institute' },
+];
+export const ADMIN_ACCOUNTS = [{ username: 'admin', password: 'hisollava' }];
+export const ADMIN_CONFIG = { ...ADMIN_ACCOUNTS[0], sessionDurationMs: 30 * 60 * 1000 };

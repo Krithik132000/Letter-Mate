@@ -1,6 +1,8 @@
 import { DEFAULT_INSTITUTION } from '../config/institutionDefaults';
 
 export const INSTITUTION_KEY = 'studentLetterGenerator.institutionConfig';
+export const SELECTED_INSTITUTION_KEY = 'studentLetterGenerator.selectedInstitution';
+export const institutionFormatsKey = id => `studentLetterGenerator.institutionFormats.${id}`;
 const clone = value => JSON.parse(JSON.stringify(value));
 const normalize = value => ({
   ...clone(DEFAULT_INSTITUTION), ...(value || {}),
@@ -24,6 +26,10 @@ export const loadInstitutionState = () => {
   }
 };
 export const saveInstitutionState = state => { try { localStorage.setItem(INSTITUTION_KEY, JSON.stringify(state)); return true; } catch { return false; } };
+export const loadInstitutionConfig = (id, fallback) => { try { const saved = JSON.parse(localStorage.getItem(`studentLetterGenerator.institutionConfig.${id}`)); if (saved) return normalize({ ...fallback, ...saved, id }); const legacy = JSON.parse(localStorage.getItem(INSTITUTION_KEY)); const legacyConfig = legacy?.institutions?.[id] || (legacy?.id === id ? legacy : null); return normalize({ ...fallback, ...(legacyConfig || {}), id }); } catch { return normalize({ ...fallback, id }); } };
+export const saveInstitutionConfig = (id, config) => { try { localStorage.setItem(`studentLetterGenerator.institutionConfig.${id}`, JSON.stringify(config)); return true; } catch { return false; } };
+export const loadInstitutionalFormats = id => { try { const parsed = JSON.parse(localStorage.getItem(institutionFormatsKey(id))); return Array.isArray(parsed) ? parsed.filter(item => item && item.institutionId === id) : []; } catch { return []; } };
+export const saveInstitutionalFormats = (id, formats) => { try { localStorage.setItem(institutionFormatsKey(id), JSON.stringify(formats.filter(item => item.institutionId === id))); return true; } catch { return false; } };
 export const applyInstitutionFields = (fields, institution) => fields.map(field => {
   if (field.key === 'customSubject') return { ...field, required: false, placeholder: field.placeholder || 'Optional — a subject will be suggested automatically' };
   if (field.key === 'department' || field.key === 'recipientDepartment') return { ...field, type: 'select', options: institution.departments, allowOther: true };

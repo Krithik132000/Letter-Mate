@@ -174,6 +174,15 @@ Local storage belongs to one browser on one device. Export JSON regularly if the
 - The preview provides one-step AI rewrite actions with a single undo: make formal, shorten, improve grammar, translate, or describe details to add/remove in the instruction box. A failed backend request disables AI actions for that session without disabling manual editing, and a **Try again** action can re-enable them after a temporary outage.
 - Administrators configure the institution name, logo, primary colour, departments, degrees, and institution-specific enabled format set from **Settings**. This configuration is keyed by institution in local storage and applied to the site header and letterhead.
 
+Multi-institution demo support:
+
+- Each admin session carries an `institutionId`; institutional formats are stored under
+  `studentLetterGenerator.institutionFormats.<institutionId>` and are isolated by institution.
+- Students select a college on first visit. They see global built-ins plus only that college's active formats.
+- There is one demo administrator account: `admin / hisollava`. This account can manage institutional formats for
+  every configured college. Credentials and local-storage authorization are demonstration-only and must be replaced
+  by secure server-side authentication before production use.
+
 ## Routes
 
 ```text
