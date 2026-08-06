@@ -2,6 +2,7 @@ import { DEFAULT_INSTITUTION } from '../config/institutionDefaults';
 
 export const INSTITUTION_KEY = 'studentLetterGenerator.institutionConfig';
 export const SELECTED_INSTITUTION_KEY = 'studentLetterGenerator.selectedInstitution';
+export const INSTITUTIONS_KEY = 'studentLetterGenerator.institutions';
 export const institutionFormatsKey = id => `studentLetterGenerator.institutionFormats.${id}`;
 const clone = value => JSON.parse(JSON.stringify(value));
 const normalize = value => ({
@@ -30,6 +31,7 @@ export const loadInstitutionConfig = (id, fallback) => { try { const saved = JSO
 export const saveInstitutionConfig = (id, config) => { try { localStorage.setItem(`studentLetterGenerator.institutionConfig.${id}`, JSON.stringify(config)); return true; } catch { return false; } };
 export const loadInstitutionalFormats = id => { try { const parsed = JSON.parse(localStorage.getItem(institutionFormatsKey(id))); return Array.isArray(parsed) ? parsed.filter(item => item && item.institutionId === id) : []; } catch { return []; } };
 export const saveInstitutionalFormats = (id, formats) => { try { localStorage.setItem(institutionFormatsKey(id), JSON.stringify(formats.filter(item => item.institutionId === id))); return true; } catch { return false; } };
+export const removeInstitutionStorage = id => { try { localStorage.removeItem(`studentLetterGenerator.institutionConfig.${id}`); localStorage.removeItem(institutionFormatsKey(id)); return true; } catch { return false; } };
 export const applyInstitutionFields = (fields, institution) => fields.map(field => {
   if (field.key === 'customSubject') return { ...field, required: false, placeholder: field.placeholder || 'Optional — a subject will be suggested automatically' };
   if (field.key === 'department' || field.key === 'recipientDepartment') return { ...field, type: 'select', options: institution.departments, allowOther: true };
