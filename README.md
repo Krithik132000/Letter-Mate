@@ -16,7 +16,7 @@ Student Letter Generator is a responsive React application for creating formal I
 - Print-only A4 layout that hides navigation, forms, and controls
 - Optional device-local storage for common student profile fields
 - One-click removal of saved profile details
-- AI-assisted letter body generation with Gemini 2.0 Flash; generated text remains editable in the preview
+- Optional AI-assisted body generation and rewrite actions; template generation and manual editing remain available when AI is unavailable
 
 ### Administrator experience
 
@@ -59,7 +59,7 @@ Built-in definitions live in `src/config/defaultLetterFormats.js`. Common reusab
 
 ## Gemini letter generation
 
-The **Generate with AI** button validates the completed form and sends the selected format ID plus form details to `POST /api/generate-letter`. The Worker builds a letter-type-specific prompt, calls Gemini 2.0 Flash, and returns only a body of at least 50 words. Short responses are expanded up to two times before a clear error is returned. The browser never receives the Gemini API key.
+The **Generate letter** button validates the completed form and sends the selected format ID plus form details to `POST /api/generate-letter`. The Worker builds a letter-type-specific prompt and returns only the body text. If the AI service is unavailable, the configured administrator template is used automatically, so letter creation is never blocked. The browser never receives the Gemini API key. The preview also calls `POST /api/rewrite-letter` for formalise, shorten, grammar, and translation actions.
 
 For local Worker development, set `GEMINI_API_KEY` in a `.dev.vars` file (which is ignored by Git). In hosted deployments, configure the same key as a protected runtime secret. Do not use a `VITE_`-prefixed variable for this key because Vite would expose it to the browser.
 
@@ -154,11 +154,26 @@ The first version uses:
 studentLetterGenerator.formats
 studentLetterGenerator.studentProfile
 studentLetterGenerator.settings
+studentLetterGenerator.institutionConfig
+studentLetterGenerator.formatUsage
+studentLetterGenerator.letterHistory
+studentLetterGenerator.signature
 ```
 
-Format changes and custom formats share the formats key. Common profile storage is opt-in and includes only name, register number, department, degree, year, section, college, email, and phone. Reasons, medical details, event/fee purposes, generated body text, and other letter-specific private data are not permanently stored. Corrupted local data falls back safely to built-in defaults.
+Format changes and custom formats share the formats key. Common profile storage is opt-in and includes only name, register number, department, degree, year, section, college, email, and phone. Letter-specific form data and final edited content are stored only when a history entry is created, under a separate history key. Users can delete individual history entries. Corrupted local data falls back safely to built-in defaults.
 
 Local storage belongs to one browser on one device. Export JSON regularly if the configured format library matters.
+
+## Extended student and institution features
+
+- Content safety checks distinguish blocking errors from advisory warnings. Required values and reversed date ranges block generation; past request dates, overlapping ranges, and lightweight inappropriate-language matches are highlighted for review.
+- Department, recipient department, and degree fields use institution-controlled dropdowns. Choosing **Other** reveals an accessible text input and preserves the custom value in templates and the saved profile.
+- Date controls are right-aligned and use RTL direction only inside the native date input. The surrounding form and generated letter remain LTR, and displayed dates continue to use the existing Indian date formatter.
+- Format usage counts and last-used timestamps create a **Recently used** section above the complete active format library.
+- A PNG or JPG signature up to 1.5 MB can be saved, replaced, or removed. It appears only when present and is captured in both print and PDF output.
+- Letter history stores up to 100 generated letters with their form data and final edited content. Reopened letters remain editable and can be downloaded or printed again.
+- The preview provides one-step AI rewrite actions with a single undo: make formal, shorten, improve grammar, and translate. A failed backend request disables AI actions for that session without disabling manual editing.
+- Administrators configure the institution name, logo, primary colour, departments, degrees, and institution-specific enabled format set from **Settings**. This configuration is keyed by institution in local storage and applied to the site header and letterhead.
 
 ## Routes
 
@@ -166,6 +181,7 @@ Local storage belongs to one browser on one device. Export JSON regularly if the
 /                         Student home
 /letter/:formatId         Dynamic form
 /preview                  Generated letter preview
+/history                  Device-local letter history
 /admin/login              Admin login
 /admin                    Dashboard (protected)
 /admin/formats            Manage formats (protected)
@@ -249,7 +265,7 @@ The student letter context holds the selected format, submitted data, rendered l
 - Add template approval workflows and multi-administrator roles
 - Move PDF generation to a server service when exact cross-browser pagination is required
 - Add automated unit, accessibility, integration, and end-to-end test suites in CI
-- Add cloud backup, version rollback, and institution-specific branding
+- Add cloud backup, institution accounts, and administrator-managed multi-tenant switching
 
 ## Production checklist
 
