@@ -168,7 +168,7 @@ Local storage belongs to one browser on one device. Export JSON regularly if the
 
 - Content safety checks distinguish blocking errors from advisory warnings. Required values and reversed date ranges block generation; past request dates, overlapping ranges, and lightweight inappropriate-language matches are highlighted for review.
 - Department, recipient department, and degree fields use institution-controlled dropdowns. Choosing **Other** reveals an accessible text input and preserves the custom value in templates and the saved profile.
-- Date controls are right-aligned and use RTL direction only inside the native date input. The surrounding form and generated letter remain LTR, and displayed dates continue to use the existing Indian date formatter.
+- The Letter date field is editable and starts with today’s date. The selected date is printed left-aligned in the generated letter and displayed using the existing Indian date formatter.
 - Format usage counts and last-used timestamps create a **Recently used** section above the complete active format library.
 - A PNG or JPG signature up to 1.5 MB can be saved, replaced, or removed. It appears only when present and is captured in both print and PDF output.
 - Letter history stores up to 100 generated letters with their form data and final edited content. Reopened letters remain editable and can be downloaded or printed again.

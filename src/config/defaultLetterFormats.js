@@ -29,6 +29,6 @@ export const defaultLetterFormats=[
     field('requestType','Request type','select',{options:['Fee extension','Installment request','Fee receipt request','Fee concession request']}),field('feeAmount','Fee amount','number',{min:1}),field('paymentDeadline','Payment deadline','date'),field('reason','Reason for the request','textarea')
   ],'{{requestType}} regarding college fees','I respectfully submit this {{requestType}} for the fee amount of ₹{{feeAmount}}, with a payment deadline of {{paymentDeadline}}. The reason for my request is {{reason}}.'),
   {...make('custom-letter','Custom Letter','Write a flexible formal letter in your own words','General','FilePenLine',7,[
-    field('recipientDetails','Recipient details','textarea'),field('customSubject','Subject'),field('letterBody','Letter body','textarea',{minLength:10}),field('closingText','Closing text','textarea',{defaultValue:'Thank you.'})
+    field('recipientDetails','Recipient details','textarea'),field('customSubject','Subject','text',{required:false,placeholder:'Optional — a subject will be suggested automatically'}),field('letterBody','Letter body','textarea',{minLength:10}),field('closingText','Closing text','textarea',{defaultValue:'Thank you.'})
   ],'{{customSubject}}','{{letterBody}}'),template:{...baseTemplate,to:'{{recipientDetails}}',subject:'{{customSubject}}',body:'{{letterBody}}',closing:'{{closingText}}'}},
 ];

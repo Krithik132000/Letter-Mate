@@ -6,4 +6,5 @@ export const loadHistory = () => { const value = read(HISTORY_KEY, []); return A
 export const saveHistory = history => write(HISTORY_KEY, history.slice(0, 100));
 export const loadUsage = () => read(USAGE_KEY, {});
 export const saveUsage = usage => write(USAGE_KEY, usage);
-export const makeHistoryEntry = ({ format, formData, letter }) => ({ id: crypto.randomUUID(), formatId: format.id, formatName: format.name, generatedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), title: String(letter.subject || format.name).trim().slice(0, 100), formData, letter });
+const createId = () => { try { if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID(); if (globalThis.crypto?.getRandomValues) { const bytes = new Uint8Array(16); globalThis.crypto.getRandomValues(bytes); return [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join(''); } } catch { /* fall through to a local id */ } return `letter-${Date.now()}-${String(globalThis.performance?.now?.() || 0).replace('.', '')}`; };
+export const makeHistoryEntry = ({ format, formData, letter }) => ({ id: createId(), formatId: format.id, formatName: format.name, generatedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), title: String(letter.subject || format.name).trim().slice(0, 100), formData, letter });

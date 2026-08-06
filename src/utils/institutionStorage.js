@@ -25,6 +25,7 @@ export const loadInstitutionState = () => {
 };
 export const saveInstitutionState = state => { try { localStorage.setItem(INSTITUTION_KEY, JSON.stringify(state)); return true; } catch { return false; } };
 export const applyInstitutionFields = (fields, institution) => fields.map(field => {
+  if (field.key === 'customSubject') return { ...field, required: false, placeholder: field.placeholder || 'Optional — a subject will be suggested automatically' };
   if (field.key === 'department' || field.key === 'recipientDepartment') return { ...field, type: 'select', options: institution.departments, allowOther: true };
   if (field.key === 'degree') return { ...field, type: 'select', options: institution.degrees, allowOther: true };
   return field;
