@@ -16,6 +16,8 @@ Student Letter Generator is a responsive React application for creating formal I
 - Optional device-local storage for common student profile fields
 - One-click removal of saved profile details
 - Optional AI-assisted body generation and rewrite actions; template generation and manual editing remain available when AI is unavailable
+- Optional institution selector on each form, with Universal as the safe default
+- Independent professional email draft mode with recipient validation, copy, and Gmail compose
 
 ### Administrator experience
 
@@ -32,6 +34,35 @@ Student Letter Generator is a responsive React application for creating formal I
 - Editable sample data with desktop and mobile live-preview modes
 - JSON export for one or all formats and validated single/multiple import
 - Duplicate-ID handling: replace, create a new ID, or cancel
+- A separate Institutional Formats library managed by the same administrator account
+- Institution grouping/filtering plus add, edit, preview, duplicate, enable/disable, and permanent delete actions
+- Optional per-format email recipient, CC, and Email Mode settings
+
+## Institutional formats
+
+Universal formats remain the default and continue to work exactly as before. The single administrator can open **Institutional formats**, create an institution-specific version, enter an institution name, and map it to a Universal letter type. The application derives the internal institution ID from the name and stores the format under:
+
+```text
+studentLetterGenerator.institutionFormats.<institutionId>
+```
+
+Institutional formats are grouped by institution in the admin panel. Students do not select an institution on the home page. Instead, the optional selector appears at the top of the relevant letter form and lists only institutions with an active matching version. Switching versions preserves common profile details. Missing, disabled, or corrupted institution data always falls back to Universal.
+
+To create one:
+
+1. Sign in and open **Institutional formats**.
+2. Choose **Add institutional format**.
+3. Type or select the institution name and choose the Universal letter type it replaces.
+4. Configure the same basic information, fields, validation, and templates used by the standard editor.
+5. Optionally configure email defaults and save. Active formats immediately appear in the matching student form selector.
+
+The format ID and institution name are read-only after creation. To move a format to another institution, create or duplicate the desired version and remove the original.
+
+## Email draft mode
+
+Formats support Email Mode by default. On the preview page, **Email Format** creates a separate editable email version containing the subject, salutation, body, closing, and a compact student signature. Postal From/To blocks are excluded. Letter edits and email edits remain independent.
+
+Enter a valid recipient email and optionally CC addresses, then choose **Open in Gmail**. Gmail opens in a new tab with encoded To, CC, Subject, and Body values. **Copy Email Content** supports other mail clients. Opening Gmail never sends the message automatically; the student must review and send it. Administrators can disable Email Mode or set default recipient/CC values in the format editor.
 
 ## Built-in letter formats
 
@@ -154,6 +185,8 @@ studentLetterGenerator.formats
 studentLetterGenerator.studentProfile
 studentLetterGenerator.settings
 studentLetterGenerator.institutionConfig
+studentLetterGenerator.institutionFormats.<institutionId>
+studentLetterGenerator.selectedInstitution
 studentLetterGenerator.formatUsage
 studentLetterGenerator.letterHistory
 studentLetterGenerator.signature
@@ -172,16 +205,8 @@ Local storage belongs to one browser on one device. Export JSON regularly if the
 - A PNG or JPG signature up to 1.5 MB can be saved, replaced, or removed. It appears only when present and is captured in both print and PDF output.
 - Letter history stores up to 100 generated letters with their form data and final edited content. Reopened letters remain editable and can be downloaded or printed again.
 - The preview provides one-step AI rewrite actions with a single undo: make formal, shorten, improve grammar, translate, or describe details to add/remove in the instruction box. A failed backend request disables AI actions for that session without disabling manual editing, and a **Try again** action can re-enable them after a temporary outage.
-- Administrators configure the institution name, logo, primary colour, departments, degrees, and institution-specific enabled format set from **Settings**. This configuration is keyed by institution in local storage and applied to the site header and letterhead.
-
-Multi-institution demo support:
-
-- The administrator manages one shared format library from **Letter formats**. Existing institution-scoped formats
-  are migrated into this universal library so each format is customized once and available everywhere.
-- The default letter preview has no institution letterhead. Optional institution settings remain available for future
-  branding and dropdown customization.
-- There is one demo administrator account: `admin / hisollava`. Credentials and local-storage authorization are
-  demonstration-only and must be replaced by secure server-side authentication before production use.
+- The Universal preview has no forced institution letterhead. Institution names or branding appear only when the administrator deliberately includes them in that institution's template/configuration.
+- There is one demo administrator account: `admin / hisollava`. Credentials and local-storage authorization are demonstration-only and must be replaced by secure server-side authentication before production use.
 
 ## Routes
 
@@ -195,6 +220,9 @@ Multi-institution demo support:
 /admin/formats            Manage formats (protected)
 /admin/formats/new        Add format (protected)
 /admin/formats/:id/edit   Edit and preview format (protected)
+/admin/institutional-formats                 Institutional format library (protected)
+/admin/institutional-formats/new             Add institutional format (protected)
+/admin/institutional-formats/:formatId/edit  Edit institutional format (protected)
 /admin/settings           Settings (protected)
 ```
 

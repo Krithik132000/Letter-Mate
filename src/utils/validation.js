@@ -1,4 +1,5 @@
 import { extractPlaceholders, validateConditionalBlocks } from './templateRenderer';
+import { COMMON_PROFILE_KEYS } from '../config/commonFields';
 
 export const validateField=(field,value)=>{
   const text=Array.isArray(value)?value.join(','):String(value??'').trim();
@@ -34,7 +35,7 @@ export const validateFormat=(format,existing=[])=>{
   if(!format.template?.body?.trim())errors.push('Body template is required.');
   const all=Object.values(format.template||{}).join('\n');
   if(!validateConditionalBlocks(all))errors.push('Conditional blocks are not correctly opened and closed.');
-  const allowed=new Set(keys);
+  const allowed=new Set([...keys,...COMMON_PROFILE_KEYS,'letterDate']);
   extractPlaceholders(all).forEach(k=>{if(!allowed.has(k))errors.push(`Unknown placeholder: {{${k}}}.`);});
   [...all.matchAll(/{{#if\s+([a-zA-Z0-9_]+)}}/g)].forEach(([,k])=>{if(!allowed.has(k))errors.push(`Unknown conditional field: ${k}.`);});
   return [...new Set(errors)];
