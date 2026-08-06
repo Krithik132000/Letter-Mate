@@ -22,24 +22,25 @@ export function buildLetterPrompt(letterType, formData, expansionDraft = '') {
 }
 
 const subjectLabels = {
-  'leave-letter': data => `Request for leave${data.startDate && data.endDate ? ` from ${data.startDate} to ${data.endDate}` : ''}`,
-  'bonafide-request': () => 'Request for Bonafide Certificate',
-  'on-duty-letter': data => `Request for On-Duty Permission${data.eventName ? ` for ${data.eventName}` : ''}`,
-  'permission-letter': data => `Request for Permission${data.permissionFor ? ` for ${data.permissionFor}` : ''}`,
-  'internship-request': data => `Request for Internship${data.companyName ? ` at ${data.companyName}` : ''}`,
-  'fee-request': data => `${data.requestType || 'Fee-related'} Request`,
+  'leave-letter': data => `Request for leave${data.reason ? ` due to ${data.reason}` : ''}`,
+  'bonafide-request': data => `Request for Bonafide Certificate${data.purpose ? ` for ${data.purpose}` : ''}`,
+  'on-duty-letter': data => `Request for On-Duty Permission${data.purpose ? ` for ${data.purpose}` : data.eventName ? ` for ${data.eventName}` : ''}`,
+  'permission-letter': data => `Request for Permission${data.permissionFor ? ` to ${data.permissionFor}` : data.reason ? ` – ${data.reason}` : ''}`,
+  'internship-request': data => `Request for Internship${data.purpose ? ` for ${data.purpose}` : data.companyName ? ` at ${data.companyName}` : ''}`,
+  'fee-request': data => `${data.requestType || 'Fee-related'} Request${data.reason ? ` – ${data.reason}` : ''}`,
   'custom-letter': data => data.subject || 'Formal Request',
 };
 
 export function buildFallbackSubject(letterType, formData = {}) {
   const builder = subjectLabels[String(letterType || '').toLowerCase()];
-  return (builder ? builder(formData) : `${letterType || 'Formal'} Request`).replace(/\s+/g, ' ').trim().slice(0, 180);
+  return (builder ? builder(formData) : `${letterType || 'Formal'} Request`).replace(/\s+/g, ' ').trim().slice(0, 140);
 }
 
 export function buildSubjectPrompt(letterType, formData = {}, body = '') {
-  const details = Object.entries(formData).filter(([, value]) => value !== undefined && value !== null && String(value).trim()).slice(0, 40)
+  const relevantKeys = ['reason', 'purpose', 'purposeOfCertificate', 'purposeOfParticipation', 'purposeOfInternship', 'permissionFor', 'requestType', 'eventName', 'companyName', 'organizationName', 'customSubject'];
+  const details = Object.entries(formData).filter(([key, value]) => relevantKeys.includes(key) && value !== undefined && value !== null && String(value).trim())
     .map(([key, value]) => `${String(key).slice(0, 60)}: ${String(value).trim().slice(0, 500)}`).join('\n');
-  return `Write one concise, formal subject line for a ${letterType || 'college'} letter. Use the supplied details and body to make the subject specific and relevant. Return only the subject text on one line, without the word "Subject", quotation marks, markdown, greeting, or punctuation at the end. Keep it under 12 words.\n\nForm details:\n${details || 'No details supplied.'}\n\nLetter body:\n${String(body).slice(0, 2500)}`;
+  return `Write one concise, formal subject line for a ${letterType || 'college'} letter. Base it primarily on the student's reason or purpose and make it describe what the student is requesting. Do not use the student's name, register number, department, year, section, college name, phone, email, dates, or unrelated form values. Do not concatenate unrelated values. Return only the subject text on one line, without the word "Subject", quotation marks, markdown, greeting, or punctuation at the end. Keep it under 12 words and make it sound natural, for example "Request for leave due to illness".\n\nRelevant reason/purpose details (the only student context to use):\n${details || 'No reason or purpose supplied; use the letter type only.'}\n\nLetter type: ${letterType || 'formal letter'}`;
 }
 
 const rewriteGuidance = {
