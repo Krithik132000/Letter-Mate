@@ -58,7 +58,7 @@ Built-in definitions live in `src/config/defaultLetterFormats.js`. Common reusab
 
 ## Gemini letter generation
 
-The **Generate letter** button validates the completed form and sends the selected format ID plus form details to `POST /api/generate-letter`. The Worker builds a letter-type-specific prompt and returns only the body text. If the AI service is unavailable, the configured administrator template is used automatically, so letter creation is never blocked. The browser never receives the Gemini API key. The preview also calls `POST /api/rewrite-letter` for formalise, shorten, grammar, translation, and custom add/remove-instruction actions.
+The **Generate letter** button validates the completed form and sends the selected format ID plus form details to `POST /api/generate-letter`. The Worker builds a letter-type-specific prompt, asks Gemini for a concise subject and body, and returns `{ subject, body }`. Subject generation uses a small token budget; if the free-tier model is unavailable or rate-limited, a format-specific deterministic subject is returned while the generated letter remains usable. If body generation is unavailable, the configured administrator template is used automatically, so letter creation is never blocked. The browser never receives the Gemini API key. The preview also calls `POST /api/rewrite-letter` for formalise, shorten, grammar, translation, and custom add/remove-instruction actions.
 
 For local Worker development, set `GEMINI_API_KEY` in a `.dev.vars` file (which is ignored by Git). In hosted deployments, configure the same key as a protected runtime secret. Do not use a `VITE_`-prefixed variable for this key because Vite would expose it to the browser.
 

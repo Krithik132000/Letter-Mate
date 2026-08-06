@@ -21,6 +21,27 @@ export function buildLetterPrompt(letterType, formData, expansionDraft = '') {
   return `${baseInstructions}\n\nLetter type: ${letterType}\nSpecific guidance: ${guidance}\n\nForm details:\n${details || 'No details supplied.'}`;
 }
 
+const subjectLabels = {
+  'leave-letter': data => `Request for leave${data.startDate && data.endDate ? ` from ${data.startDate} to ${data.endDate}` : ''}`,
+  'bonafide-request': () => 'Request for Bonafide Certificate',
+  'on-duty-letter': data => `Request for On-Duty Permission${data.eventName ? ` for ${data.eventName}` : ''}`,
+  'permission-letter': data => `Request for Permission${data.permissionFor ? ` for ${data.permissionFor}` : ''}`,
+  'internship-request': data => `Request for Internship${data.companyName ? ` at ${data.companyName}` : ''}`,
+  'fee-request': data => `${data.requestType || 'Fee-related'} Request`,
+  'custom-letter': data => data.subject || 'Formal Request',
+};
+
+export function buildFallbackSubject(letterType, formData = {}) {
+  const builder = subjectLabels[String(letterType || '').toLowerCase()];
+  return (builder ? builder(formData) : `${letterType || 'Formal'} Request`).replace(/\s+/g, ' ').trim().slice(0, 180);
+}
+
+export function buildSubjectPrompt(letterType, formData = {}, body = '') {
+  const details = Object.entries(formData).filter(([, value]) => value !== undefined && value !== null && String(value).trim()).slice(0, 40)
+    .map(([key, value]) => `${String(key).slice(0, 60)}: ${String(value).trim().slice(0, 500)}`).join('\n');
+  return `Write one concise, formal subject line for a ${letterType || 'college'} letter. Use the supplied details and body to make the subject specific and relevant. Return only the subject text on one line, without the word "Subject", quotation marks, markdown, greeting, or punctuation at the end. Keep it under 12 words.\n\nForm details:\n${details || 'No details supplied.'}\n\nLetter body:\n${String(body).slice(0, 2500)}`;
+}
+
 const rewriteGuidance = {
   custom: 'Follow the additional student instruction below. Add requested details and remove requested details while preserving all other accurate facts.',
   formal: 'Make the writing more formal, respectful, and suitable for official college correspondence. Preserve every fact.',

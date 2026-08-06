@@ -1,5 +1,5 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { buildLetterPrompt, buildRewritePrompt, wordCount } from './letterPrompts.js';
+import { buildLetterPrompt, buildRewritePrompt, buildSubjectPrompt, buildFallbackSubject, wordCount } from './letterPrompts.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
 const publicError = error => {
@@ -25,7 +25,14 @@ async function handleGenerate(request, env) {
     const model = getModel(env); let body = await generateText(model, buildLetterPrompt(letterType, formData));
     for (let attempt = 0; wordCount(body) < 50 && attempt < 1; attempt += 1) body = await generateText(model, buildLetterPrompt(letterType, formData, body));
     if (wordCount(body) < 50) { console.error('Gemini response was shorter than 50 words after retries.', { letterType, words: wordCount(body) }); return json({ error: 'The writing service returned an incomplete letter.' }, 502); }
-    return json({ body });
+    let subject = buildFallbackSubject(letterType, formData);
+    try {
+      subject = (await generateText(model, buildSubjectPrompt(letterType, formData, body), 80))
+        .replace(/^subject\s*:?\s*/i, '').replace(/["'“”]+/g, '').split(/\r?\n/)[0].trim().replace(/[.!?]+$/, '').slice(0, 180) || subject;
+    } catch (subjectError) {
+      console.error('Gemini subject generation failed; using fallback subject.', { letterType, message: subjectError?.message });
+    }
+    return json({ subject, body });
   } catch (error) { console.error('Gemini letter generation failed.', { letterType, message: error?.message }); return json({ error: publicError(error) }, 502); }
 }
 async function handleRewrite(request, env) {
