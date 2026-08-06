@@ -176,12 +176,12 @@ Local storage belongs to one browser on one device. Export JSON regularly if the
 
 Multi-institution demo support:
 
-- Each admin session carries an `institutionId`; institutional formats are stored under
-  `studentLetterGenerator.institutionFormats.<institutionId>` and are isolated by institution.
-- Students select a college on first visit. They see global built-ins plus only that college's active formats.
-- There is one demo administrator account: `admin / hisollava`. This account can manage institutional formats for
-  every configured college. Credentials and local-storage authorization are demonstration-only and must be replaced
-  by secure server-side authentication before production use.
+- The administrator manages one shared format library from **Letter formats**. Existing institution-scoped formats
+  are migrated into this universal library so each format is customized once and available everywhere.
+- The default letter preview has no institution letterhead. Optional institution settings remain available for future
+  branding and dropdown customization.
+- There is one demo administrator account: `admin / hisollava`. Credentials and local-storage authorization are
+  demonstration-only and must be replaced by secure server-side authentication before production use.
 
 ## Routes
 

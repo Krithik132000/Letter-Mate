@@ -17,6 +17,6 @@ export const DEFAULT_DEGREES = [
 ];
 
 export const DEFAULT_INSTITUTION = {
-  id: 'default', name: 'Your College', logo: '', primaryColor: '#e6a441',
+  id: 'default', name: 'Your College', logo: '', primaryColor: '#e6a441', showLetterhead: false,
   departments: DEFAULT_DEPARTMENTS, degrees: DEFAULT_DEGREES, enabledFormatIds: null,
 };

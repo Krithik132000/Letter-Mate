@@ -6,7 +6,7 @@ const Context = createContext(null);
 export function InstitutionProvider({ children }) {
   const [selectedInstitutionId, setSelectedInstitutionId] = useState(() => localStorage.getItem(SELECTED_INSTITUTION_KEY) || ''), [version, setVersion] = useState(0), [registry, setRegistry] = useState(() => { try { const saved = JSON.parse(localStorage.getItem(INSTITUTIONS_KEY)); return Array.isArray(saved) && saved.length ? saved : INSTITUTIONS; } catch { return INSTITUTIONS; } });
   const institutionList = useMemo(() => registry.map(account => loadInstitutionConfig(account.institutionId, { ...DEFAULT_INSTITUTION, id: account.institutionId, name: account.institutionName })), [registry, version]);
-  const currentId = selectedInstitutionId || '';
+  const currentId = selectedInstitutionId || institutionList[0]?.id || '';
   const institution = useMemo(() => institutionList.find(item => item.id === currentId) || (currentId ? institutionList[0] : null), [institutionList, currentId]);
   useEffect(() => { document.documentElement.style.setProperty('--institution-primary', institution?.primaryColor || '#e6a441'); }, [institution]);
   const updateInstitution = patch => { if (!institution) return; const next = { ...institution, ...patch, id: institution.id }; saveInstitutionConfig(institution.id, next); setRegistry(current => current.map(item => item.institutionId === institution.id ? { ...item, institutionName: next.name } : item)); setVersion(value => value + 1); };
