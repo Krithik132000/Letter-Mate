@@ -1,0 +1,6 @@
+.institution-bar{background:#f5f7f8;border-bottom:1px solid var(--line)}
+.institution-bar-inner{min-height:42px;display:flex;justify-content:flex-end;align-items:center;gap:10px}
+.institution-bar label{font-size:.75rem;font-weight:700;color:var(--muted)}
+.institution-bar select{min-width:210px;border:1px solid #cfd7dd;border-radius:6px;padding:6px 9px;background:#fff;color:var(--navy);font-size:.8rem}
+.admin-institution-picker{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:.8rem;font-weight:700}
+@media(max-width:700px){.institution-bar-inner{justify-content:space-between}.institution-bar select{min-width:0;flex:1}.site-header nav{top:76px}}
